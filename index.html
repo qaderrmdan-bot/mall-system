@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النظام المتكامل - الكاشير والإدارة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- ===== STYLES: صفحة تسجيل الدخول (نظام الكاشير) ===== -->
+    <style id="style-login">
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --error-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        .login-wrapper { width: 100%; max-width: 1000px; padding: 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h2 { font-size: 2.5rem; margin: 0 0 10px 0; color: var(--text-main); }
+        .header p { font-size: 1.1rem; color: var(--text-muted); margin: 0; }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .branch-card {
+            background-color: var(--card-bg);
+            padding: 30px 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,.05), 0 2px 4px -1px rgba(0,0,0,.03);
+            text-align: center;
+            transition: transform .3s ease, box-shadow .3s ease;
+            border: 1px solid #e5e7eb;
+        }
+        .branch-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -2px rgba(0,0,0,.05);
+            border-color: #d1d5db;
+        }
+
+        .branch-icon { font-size: 3.5rem; margin-bottom: 15px; }
+        .branch-card h3 { font-size: 1.4rem; margin: 0 0 20px 0; color: var(--text-main); }
+        .password-area { display: flex; flex-direction: column; gap: 15px; }
+
+        input[type="password"] {
+            width: 100%; padding: 12px 15px; font-size: 1rem; font-family: inherit;
+            border: 1px solid #d1d5db; border-radius: 8px; outline: none;
+            transition: border-color .3s ease, box-shadow .3s ease;
+            box-sizing: border-box; text-align: right;
+        }
+        input[type="password"]:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(37,99,235,.2); }
+
+        .login-button {
+            width: 100%; background-color: var(--primary-color); color: white;
+            border: none; padding: 12px; font-size: 1.1rem; font-weight: 600;
+            font-family: inherit; border-radius: 8px; cursor: pointer; transition: background-color .3s ease;
+        }
+        .login-button:hover { background-color: var(--primary-hover); }
+
+        .error-message {
+            text-align: center; color: var(--error-color); font-size: 1.1rem;
+            font-weight: 600; min-height: 25px; margin: 0; padding: 10px; border-radius: 8px;
+        }
+        .error-message.active { background-color: #fef2f2; border: 1px solid #fecaca; }
+    </style>
+
+    <!-- ===== STYLES: لوحات التحكم (مشتركة) ===== -->
+    <style id="style-dashboard-common">
+        #login-screen { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        #dashboard-screen { display: none; }
+
+        .dashboard-body { font-family: 'Cairo', sans-serif; background-color: #f3f4f6; margin: 0; padding: 20px; }
+        .dashboard-container { max-width: 950px; margin: 0 auto; }
+
+        .dash-header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fff; padding: 15px 25px; border-radius: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,.1); margin-bottom: 25px;
+        }
+        .dash-header h2 { margin: 0; font-size: 1.5rem; }
+        .logout-btn {
+            background-color: #ef4444; color: white; text-decoration: none;
+            padding: 8px 20px; border-radius: 8px; font-weight: 600;
+            transition: opacity .3s; cursor: pointer; border: none;
+            font-family: 'Cairo'; font-size: 1rem;
+        }
+        .logout-btn:hover { opacity: .8; }
+
+        .main-tabs {
+            display: grid; grid-template-columns: repeat(3,1fr);
+            gap: 10px; margin-bottom: 20px; background: #e5e7eb;
+            padding: 5px; border-radius: 12px;
+        }
+        .main-tabs button {
+            padding: 12px; border: none; border-radius: 10px; font-family: 'Cairo';
+            font-weight: 700; cursor: pointer; transition: all .3s;
+            background: transparent; color: #4b5563;
+        }
+        .main-tabs button.active { color: white; box-shadow: 0 4px 6px rgba(0,0,0,.1); }
+
+        .page { display: none; }
+
+        .section {
+            background: #fff; padding: 30px; border-radius: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,.05);
+        }
+        .section-title { margin-top: 0; border-bottom: 2px solid #f3f4f6; padding-bottom: 15px; margin-bottom: 25px; }
+
+        .sub-tabs {
+            display: flex; gap: 10px; margin-bottom: 20px;
+            background: #f3f4f6; padding: 5px; border-radius: 10px; flex-wrap: wrap;
+        }
+        .sub-tabs button {
+            flex: 1; padding: 10px; border: none; border-radius: 8px; font-family: 'Cairo';
+            font-weight: 600; cursor: pointer; transition: all .3s;
+            background: transparent; color: #6b7280; min-width: 100px;
+        }
+        .sub-tabs button.active { background: white; box-shadow: 0 2px 4px rgba(0,0,0,.05); }
+        .sub-content { display: none; }
+
+        .price-display {
+            padding: 20px; border-radius: 12px; margin-bottom: 25px;
+            display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px;
+        }
+        .price-display p { margin: 0; font-size: 1.1rem; }
+        .success-text { color: #10b981; font-weight: bold; }
+
+        .form-group, .flex-container {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+            gap: 20px; margin-bottom: 20px;
+        }
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-weight: 600; font-size: .95rem; }
+        input:not([type="password"]), textarea {
+            padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px;
+            font-family: 'Cairo'; outline: none; transition: border-color .3s;
+            width: 100%; box-sizing: border-box;
+        }
+        textarea { height: 80px; resize: none; }
+        .barcode-field { font-weight: bold; font-size: 1.2rem; text-align: center; }
+
+        .action-btn {
+            width: 100%; padding: 15px; color: white; border: none; border-radius: 10px;
+            font-family: 'Cairo'; font-weight: 700; font-size: 1.1rem;
+            cursor: pointer; transition: opacity .2s; margin-top: 10px;
+        }
+        .action-btn:hover { opacity: .9; }
+
+        .message-box { margin-top: 15px; text-align: center; font-weight: 600; padding: 10px; border-radius: 8px; min-height: 25px; }
+
+        .emp-form-box { padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .input-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-end; }
+        .btn-add-small { background: #10b981; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        .data-table th, .data-table td { padding: 10px; border: 1px solid #eee; text-align: right; font-size: .9rem; }
+        .data-table th { background: #f9fafb; }
+        .btn-del { background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 5px; cursor: pointer; }
+
+        .summary-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 15px; margin-bottom: 25px; }
+        .summary-box { background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e5e7eb; text-align: center; }
+        .summary-box h4 { margin: 0 0 10px 0; font-size: 1rem; color: #374151; }
+        .summary-box p { margin: 0; font-size: 1.5rem; font-weight: bold; }
+        .bg-paid { background: #f0fdf4 !important; border-color: #bbf7d0 !important; }
+        .bg-rem  { background: #fef2f2 !important; border-color: #fecaca !important; }
+    </style>
+
+    <style id="style-mall">
+        .theme-mall { --branch-color: #2563eb; --branch-light: #eff6ff; --branch-border: #bfdbfe; }
+        .theme-mall .dash-header h2 { color: #2563eb; }
+        .theme-mall .main-tabs button.active { background: #2563eb; }
+        .theme-mall .section-title { color: #2563eb; }
+        .theme-mall .sub-tabs button.active { color: #2563eb; }
+        .theme-mall .data-table th { color: #2563eb; }
+        .theme-mall .summary-box p { color: #2563eb; }
+        .theme-mall .action-btn { background: #2563eb; }
+        .theme-mall .barcode-field { border: 2px solid #2563eb; background: #eff6ff; }
+        .theme-mall input:not([type="password"]):focus, .theme-mall textarea:focus { border-color: #2563eb; }
+        .theme-mall .price-display { background: #eff6ff; border: 1px solid #bfdbfe; }
+        .theme-mall .emp-form-box { background: #eff6ff; border: 1px solid #bfdbfe; }
+        .theme-mall .btn-add-small[data-pay] { background: #2563eb; }
+    </style>
+    <style id="style-women">
+        .theme-women { --branch-color: #db2777; --branch-light: #fdf2f8; --branch-border: #fbcfe8; }
+        .theme-women .dash-header h2 { color: #db2777; }
+        .theme-women .main-tabs button.active { background: #db2777; }
+        .theme-women .section-title { color: #db2777; }
+        .theme-women .sub-tabs button.active { color: #db2777; }
+        .theme-women .data-table th { color: #db2777; }
+        .theme-women .summary-box p { color: #db2777; }
+        .theme-women .action-btn { background: #db2777; }
+        .theme-women .barcode-field { border: 2px solid #db2777; background: #fff5f7; }
+        .theme-women input:not([type="password"]):focus, .theme-women textarea:focus { border-color: #db2777; }
+        .theme-women .price-display { background: #fdf2f8; border: 1px solid #fbcfe8; }
+        .theme-women .emp-form-box { background: #fdf2f8; border: 1px solid #fbcfe8; }
+        .theme-women .btn-add-small[data-pay] { background: #db2777; }
+    </style>
+    <style id="style-kids">
+        .theme-kids { --branch-color: #f59e0b; --branch-light: #fffbeb; --branch-border: #fde68a; }
+        .theme-kids .dash-header h2 { color: #f59e0b; }
+        .theme-kids .main-tabs button.active { background: #f59e0b; }
+        .theme-kids .section-title { color: #f59e0b; }
+        .theme-kids .sub-tabs button.active { color: #f59e0b; }
+        .theme-kids .data-table th { color: #f59e0b; }
+        .theme-kids .summary-box p { color: #f59e0b; }
+        .theme-kids .action-btn { background: #f59e0b; }
+        .theme-kids .barcode-field { border: 2px solid #f59e0b; background: #fffbeb; }
+        .theme-kids input:not([type="password"]):focus, .theme-kids textarea:focus { border-color: #f59e0b; }
+        .theme-kids .price-display { background: #fffbeb; border: 1px solid #fde68a; }
+        .theme-kids .emp-form-box { background: #fffbeb; border: 1px solid #fde68a; }
+        .theme-kids .btn-add-small[data-pay] { background: #f59e0b; }
+    </style>
+
+    <!-- ===== STYLES: النظام الإداري ===== -->
+    <style id="style-admin">
+        .admin-login-wrapper {
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+        .login-container {
+            background-color: #fff; padding: 30px; border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.1); width: 100%; max-width: 400px;
+        }
+        .login-header { text-align: center; margin-bottom: 25px; }
+        .login-header h2 { color: #1a73e8; margin-bottom: 10px; }
+        .admin-input-group { margin-bottom: 20px; }
+        .admin-input-group label { display: block; margin-bottom: 8px; font-weight: bold; }
+        .admin-input-group input, .admin-input-group select {
+            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px;
+            font-size: 1rem; box-sizing: border-box; font-family: 'Cairo';
+        }
+        .admin-login-btn {
+            width: 100%; padding: 12px; background-color: #1a73e8; color: white;
+            border: none; border-radius: 5px; font-size: 1.1rem; cursor: pointer;
+            transition: background-color .3s; font-family: 'Cairo'; font-weight: 700;
+        }
+        .admin-login-btn:hover { background-color: #1558b0; }
+
+        /* ====== [تعديل 1] توسيط شاشة اختيار القسم ====== */
+        .selection-wrapper {
+            padding: 40px 20px; text-align: center;
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+        }
+        .header-title { margin-bottom: 40px; color: #2d3748; }
+        .sections-container { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+
+        .section-card {
+            background-color: white; width: 280px; padding: 40px 20px; border-radius: 15px;
+            text-align: center; cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,.05); transition: transform .3s ease;
+            text-decoration: none; display: block;
+        }
+        .section-card:hover { transform: translateY(-10px); }
+        .section-icon { font-size: 60px; margin-bottom: 20px; }
+        .section-title-card { font-size: 22px; font-weight: bold; margin-bottom: 10px; }
+        .card-mall  { border-top: 5px solid #2b6cb0; }
+        .card-women { border-top: 5px solid #d53f8c; }
+        .card-kids  { border-top: 5px solid #ed8936; }
+
+        .admin-header {
+            background-color: #1a202c; color: white; padding: 15px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .admin-layout-container { display: flex; min-height: calc(100vh - 70px); }
+        .sidebar {
+            width: 260px; background-color: #2d3748; padding: 20px 10px;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .nav-btn {
+            background: transparent; color: #cbd5e0; border: none;
+            padding: 12px 15px; text-align: right; border-radius: 8px;
+            cursor: pointer; font-size: 15px; font-family: 'Cairo', sans-serif;
+        }
+        .nav-btn:hover, .nav-btn.active { background-color: #4a5568; color: white; }
+
+        .admin-main-content { flex: 1; padding: 30px; }
+
+        .admin-table {
+            width: 100%; border-collapse: separate; background: white;
+            border-radius: 8px; overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05); margin-top: 15px;
+        }
+        .admin-table th { background-color: #2d3748; color: white; padding: 15px; text-align: center; }
+        .admin-table td { padding: 12px 15px; border-bottom: 1px solid #e2e8f0; text-align: center; }
+        .admin-table tr:last-child td { border-bottom: none; }
+        .admin-table tr:hover td { background: #f7fafc; }
+
+        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 20px; }
+        .admin-card { background: white; padding: 25px; border-radius: 12px; border-top: 4px solid #3182ce; }
+
+        /* ====== النوافذ المنبثقة الإدارية ====== */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,.7);
+            justify-content: center; align-items: center; z-index: 9999;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 10px;
+            width: 90%; max-width: 500px;
+        }
+        .modal-content-lg { max-width: 700px; max-height: 85vh; overflow-y: auto; }
+
+        .content-section { display: none; }
+        .active-section { display: block; }
+
+        #system-choice-screen {
+            display: none; justify-content: center; align-items: center;
+            min-height: 100vh; background: linear-gradient(135deg,#f3f4f6 0%,#e5e7eb 100%);
+        }
+        .system-choice-wrapper { text-align: center; padding: 40px 20px; }
+        .system-choice-wrapper h1 { font-size: 2rem; margin-bottom: 10px; color: #1f2937; }
+        .system-choice-wrapper p { color: #6b7280; margin-bottom: 40px; font-size: 1.1rem; }
+        .choice-cards { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+        .choice-card {
+            background: white; width: 300px; padding: 40px 30px; border-radius: 20px;
+            cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,.08);
+            transition: transform .3s ease, box-shadow .3s ease; border: 2px solid transparent;
+        }
+        .choice-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,.15); }
+        .choice-card-icon { font-size: 4rem; margin-bottom: 20px; }
+        .choice-card h3 { font-size: 1.5rem; margin-bottom: 10px; color: #1f2937; }
+        .choice-card p { color: #6b7280; font-size: .95rem; margin: 0; }
+        .choice-card-cashier { border-top: 5px solid #2563eb; }
+        .choice-card-admin   { border-top: 5px solid #1a202c; }
+
+        /* ====== أزرار الإدارة ====== */
+        .admin-action-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; align-items: center; }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 15px; align-items: center; flex-wrap: wrap; }
+        .search-bar input { padding: 10px; border: 1px solid #cbd5e0; border-radius: 5px; font-family: 'Cairo'; flex: 1; min-width: 200px; }
+
+        .btn-admin {
+            padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer;
+            font-weight: bold; font-family: 'Cairo'; font-size: .9rem; transition: opacity .2s;
+            white-space: nowrap;
+        }
+        .btn-admin:hover { opacity: .85; }
+        .btn-blue   { background-color: #3182ce; color: white; }
+        .btn-red    { background-color: #e53e3e; color: white; }
+        .btn-green  { background-color: #38a169; color: white; }
+        .btn-yellow { background-color: #ecc94b; color: #744210; }
+        .btn-gray   { background-color: #718096; color: white; }
+        .btn-orange { background-color: #dd6b20; color: white; }
+
+        /* ====== نموذج المودال ====== */
+        .modal-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .modal-form-grid .full-width { grid-column: 1 / -1; }
+        .modal-field { display: flex; flex-direction: column; gap: 6px; }
+        .modal-field label { font-weight: 700; font-size: .9rem; color: #374151; }
+        .modal-field input, .modal-field select, .modal-field textarea {
+            padding: 10px 12px; border: 1px solid #cbd5e0; border-radius: 6px;
+            font-family: 'Cairo'; font-size: .95rem; outline: none;
+            transition: border-color .2s;
+        }
+        .modal-field input:focus, .modal-field select:focus { border-color: #3182ce; }
+        .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+        .modal-title { margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #edf2f7; color: #1a202c; }
+
+        /* ====== جدول تفاصيل التاجر ====== */
+        .detail-section { margin-top: 20px; }
+        .detail-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 15px; }
+        .detail-stat-box { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; text-align: center; }
+        .detail-stat-box .stat-label { font-size: .85rem; color: #718096; margin-bottom: 5px; }
+        .detail-stat-box .stat-value { font-size: 1.3rem; font-weight: bold; color: #2d3748; }
+
+        .status-badge {
+            display: inline-block; padding: 4px 10px; border-radius: 12px;
+            font-size: 12px; font-weight: bold;
+        }
+        .badge-green { background: #f0fff4; color: #38a169; border: 1px solid #9ae6b4; }
+        .badge-red   { background: #fff5f5; color: #e53e3e; border: 1px solid #feb2b2; }
+        .badge-yellow{ background: #fffff0; color: #b7791f; border: 1px solid #faf089; }
+    </style>
+</head>
+<body>
+
+<!-- ==================== شاشة الاختيار بين النظامين ==================== -->
+<div id="system-choice-screen" style="display:flex;">
+    <div class="system-choice-wrapper">
+        <h1>🏪 النظام المتكامل</h1>
+        <p>اختر النظام الذي تريد الوصول إليه</p>
+        <div class="choice-cards">
+            <div class="choice-card choice-card-cashier" onclick="showCashierLogin()">
+                <div class="choice-card-icon">🖥️</div>
+                <h3>نظام الكاشير</h3>
+                <p>إدارة المبيعات اليومية، الديون، والمصروفات لكل فرع</p>
+            </div>
+            <div class="choice-card choice-card-admin" onclick="showAdminLogin()">
+                <div class="choice-card-icon">⚙️</div>
+                <h3>النظام الإداري الشامل</h3>
+                <p>إدارة المستودعات، التجار، الموظفين، والإحصائيات المالية</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== [نظام الكاشير] شاشة تسجيل الدخول ==================== -->
+<div id="login-screen" style="display:none;">
+    <div class="login-wrapper">
+        <div class="header">
+            <h2>اختر فرع العمل</h2>
+            <p>الرجاء تحديد الفرع وإدخال كلمة المرور للوصول إلى لوحة التحكم</p>
+        </div>
+        <div class="cards-container">
+            <div class="branch-card">
+                <div class="branch-icon">🏢</div>
+                <h3>المول</h3>
+                <div class="password-area">
+                    <input type="password" id="password-mall" placeholder="كلمة مرور المول...">
+                    <button class="login-button" onclick="login('mall')">تسجيل الدخول</button>
+                </div>
+            </div>
+            <div class="branch-card">
+                <div class="branch-icon">🛍️</div>
+                <h3>المحل النسائي</h3>
+                <div class="password-area">
+                    <input type="password" id="password-women" placeholder="كلمة مرور النسائي...">
+                    <button class="login-button" onclick="login('women')">تسجيل الدخول</button>
+                </div>
+            </div>
+            <div class="branch-card">
+                <div class="branch-icon">🧸</div>
+                <h3>المحل الولادي</h3>
+                <div class="password-area">
+                    <input type="password" id="password-kids" placeholder="كلمة مرور الولادي...">
+                    <button class="login-button" onclick="login('kids')">تسجيل الدخول</button>
+                </div>
+            </div>
+        </div>
+        <p id="login-error" class="error-message"></p>
+        <div style="text-align:center;margin-top:15px;">
+            <button onclick="backToChoice()" style="background:none;border:none;color:#6b7280;cursor:pointer;font-family:'Cairo';font-size:1rem;text-decoration:underline;">← العودة للقائمة الرئيسية</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== [نظام الكاشير] شاشة لوحة التحكم ==================== -->
+<div id="dashboard-screen" style="display:none;">
+    <div class="dashboard-body">
+        <div class="dashboard-container">
+            <div class="dash-header">
+                <h2 id="branch-title"></h2>
+                <div style="display:flex;gap:10px;">
+                    <button class="logout-btn" style="background-color:#6b7280;" onclick="backToChoice()">القائمة الرئيسية</button>
+                    <button class="logout-btn" onclick="doLogout()">تسجيل الخروج</button>
+                </div>
+            </div>
+            <div class="main-tabs">
+                <button id="tab-control" class="active" onclick="showPage('page-control')">⚙️ الكاشير</button>
+                <button id="tab-emp-sales" onclick="showPage('page-emp-sales')">👤 مبيعات الموظفين</button>
+                <button id="tab-expense" onclick="showPage('page-expense')">💸 المصروفات</button>
+            </div>
+
+            <!-- صفحة الكاشير -->
+            <div id="page-control" class="page" style="display:block;">
+                <div class="section">
+                    <div class="sub-tabs" id="cash-sub-tabs">
+                        <button id="sub-tab-cash" class="active" onclick="showSubContent('content-cash')">💵 القسم النقدي</button>
+                        <button id="sub-tab-debt" onclick="showSubContent('content-debt')">📝 قسم الدين</button>
+                        <button id="sub-tab-rent" style="display:none;" onclick="showSubContent('content-rent')">👗 تأجير بدلات العرائس</button>
+                    </div>
+                    <div id="content-cash" class="sub-content" style="display:block;">
+                        <h3 class="section-title">💵 القسم النقدي</h3>
+                        <div class="input-group" style="margin-bottom:20px;">
+                            <label>مسح باركود القطعة</label>
+                            <input type="text" id="barcodeInput" class="barcode-field"
+                                placeholder="وجه الماسح للباركود هنا..." oninput="checkBarcode(this.value)" autofocus>
+                        </div>
+                        <div id="priceDisplaySection" style="display:none;">
+                            <div class="price-display">
+                                <p>السعر المكتوب: <strong id="valOriginal">0 ل.س</strong></p>
+                                <p>بعد الخصم: <strong id="valDiscounted" class="success-text">0 ل.س</strong></p>
+                            </div>
+                        </div>
+                        <div class="flex-container">
+                            <div class="input-group">
+                                <label>المبلغ المدفوع</label>
+                                <input type="number" id="paidAmount" placeholder="0.00">
+                            </div>
+                            <div class="input-group">
+                                <label>الملاحظات (عند الخصم)</label>
+                                <textarea id="notes" placeholder="اكتب سبب الخصم إن وجد..."></textarea>
+                            </div>
+                        </div>
+                        <button class="action-btn" id="cashBtn" onclick="processCash()">إضافة إلى الصندوق</button>
+                        <div id="cashMessage" class="message-box"></div>
+                    </div>
+                    <div id="content-debt" class="sub-content">
+                        <h3 class="section-title">📝 قسم الدين</h3>
+                        <div class="input-group" style="margin-bottom:20px;">
+                            <label>مسح باركود القطعة</label>
+                            <input type="text" id="debtBarcodeInput" class="barcode-field"
+                                placeholder="وجه الماسح للباركود هنا لتحديد السعر..." oninput="checkDebtBarcode(this.value)">
+                        </div>
+                        <div id="debtPriceDisplaySection" style="display:none;">
+                            <div class="price-display">
+                                <p>السعر المكتوب: <strong id="debtValOriginal">0 ل.س</strong></p>
+                                <p>بعد الخصم: <strong id="debtValDiscounted" class="success-text">0 ل.س</strong></p>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-group"><label>اسم الشخص المدان</label><input type="text" id="debtName" placeholder="الاسم الكامل"></div>
+                            <div class="input-group"><label>اسم القطعة</label><input type="text" id="debtItemName" placeholder="اسم القطعة"></div>
+                            <div class="input-group"><label>رقم الموديل</label><input type="text" id="debtModelNum" placeholder="M-123"></div>
+                            <div class="input-group"><label>المبلغ</label><input type="number" id="debtAmount" placeholder="0.00"></div>
+                            <div class="input-group"><label>التاريخ</label><input type="date" id="debtDate"></div>
+                        </div>
+                        <button class="action-btn" onclick="saveDebt()">حفظ في سجل الديون</button>
+                        <div id="debtMessage" class="message-box"></div>
+                    </div>
+                    <div id="content-rent" class="sub-content">
+                        <h3 class="section-title">👗 قسم تأجير بدلات العرائس</h3>
+                        <div class="form-group">
+                            <div class="input-group"><label>اسم المستأجر</label><input type="text" id="rentName" placeholder="الاسم الكامل"></div>
+                            <div class="input-group"><label>قيمة الإيجار</label><input type="number" id="rentAmount" placeholder="0.00"></div>
+                            <div class="input-group"><label>من تاريخ</label><input type="date" id="rentStart"></div>
+                            <div class="input-group"><label>إلى تاريخ</label><input type="date" id="rentEnd"></div>
+                        </div>
+                        <button class="action-btn" onclick="saveRent()">حفظ في سجل الإيجارات</button>
+                        <div id="rentMessage" class="message-box"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- صفحة مبيعات الموظفين -->
+            <div id="page-emp-sales" class="page">
+                <div class="section">
+                    <h3 class="section-title" id="emp-section-title">إدارة مبيعات الموظفين</h3>
+                    <div class="input-group" style="margin-bottom:20px;">
+                        <label>اسم الموظف</label>
+                        <input type="text" id="employeeName" placeholder="أدخل اسم الموظف...">
+                    </div>
+                    <div class="emp-form-box">
+                        <label><strong>➕ إضافة القطع المباعة يدوياً:</strong></label>
+                        <div class="input-row">
+                            <div class="input-group"><input type="text" id="itemName" placeholder="اسم القطعة"></div>
+                            <div class="input-group" style="flex:.5;"><input type="number" id="itemPrice" placeholder="السعر"></div>
+                            <button class="btn-add-small" onclick="addItem()">إضافة</button>
+                        </div>
+                        <table class="data-table" id="itemsTable">
+                            <thead><tr><th>القطعة</th><th>السعر</th><th>حذف</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="emp-form-box" style="background:#f0fdf4;border-color:#bbf7d0;">
+                        <label><strong>💰 دفعات مالية مسجلة:</strong></label>
+                        <div class="input-row">
+                            <div class="input-group"><input type="number" id="payAmount" placeholder="المبلغ"></div>
+                            <div class="input-group"><input type="date" id="payDate"></div>
+                            <button class="btn-add-small" id="payBtn" data-pay onclick="addPayment()">سجل دفعة</button>
+                        </div>
+                        <table class="data-table" id="paymentsTable">
+                            <thead><tr><th>التاريخ</th><th>المبلغ</th><th>حذف</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="summary-container">
+                        <div class="summary-box"><h4>الإجمالي الكلي</h4><p id="calc-total">0 ل.س</p></div>
+                        <div class="summary-box bg-paid"><h4>إجمالي المدفوع</h4><p id="calc-paid" style="color:#10b981;">0 ل.س</p></div>
+                        <div class="summary-box bg-rem"><h4>المتبقي (الدين)</h4><p id="calc-rem" style="color:#ef4444;">0 ل.س</p></div>
+                    </div>
+                    <button class="action-btn" onclick="saveFullTransaction()">حفظ وإصدار فاتورة ✅</button>
+                </div>
+            </div>
+
+            <!-- صفحة المصروفات -->
+            <div id="page-expense" class="page">
+                <div class="section">
+                    <h3 class="section-title">💸 قسم المصروفات</h3>
+                    <div class="summary-container">
+                        <div class="summary-box"><h4>مصروف اليوم</h4><p id="daily-total">0 ل.س</p></div>
+                        <div class="summary-box"><h4>مصروف الأسبوع</h4><p id="weekly-total">0 ل.س</p></div>
+                        <div class="summary-box"><h4>مصروف الشهر</h4><p id="monthly-total">0 ل.س</p></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-group"><label>نوع المصروف</label><input type="text" id="expType" placeholder="مثال: كهرباء، ضيافة..."></div>
+                        <div class="input-group"><label>المبلغ</label><input type="number" id="expAmount" placeholder="0.00"></div>
+                        <div class="input-group"><label>التاريخ</label><input type="date" id="expDate"></div>
+                    </div>
+                    <button class="action-btn" onclick="addExpense()">حفظ المصروف</button>
+                    <div id="expenseMessage" class="message-box"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== [النظام الإداري] شاشة تسجيل الدخول ==================== -->
+<div id="admin-login-view" style="display:none;">
+    <div class="admin-login-wrapper">
+        <div class="login-container">
+            <div class="login-header">
+                <h2>نظام الإدارة الشامل</h2>
+                <p style="color:#718096;">يرجى تسجيل الدخول للمتابعة</p>
+            </div>
+            <!-- [تعديل 2] يتم مسح الحقول تلقائياً عند العودة لهذه الشاشة -->
+            <div class="admin-input-group">
+                <label>اسم المستخدم</label>
+                <input type="text" id="usernameInput" placeholder="أدخل اسم المستخدم" autocomplete="off">
+            </div>
+            <div class="admin-input-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="adminPasswordInput" placeholder="أدخل كلمة المرور" autocomplete="off">
+            </div>
+            <button class="admin-login-btn" onclick="handleAdminLogin()">تسجيل الدخول</button>
+            <div style="text-align:center;margin-top:15px;">
+                <button onclick="backToChoice()" style="background:none;border:none;color:#6b7280;cursor:pointer;font-family:'Cairo';font-size:1rem;text-decoration:underline;">← العودة للقائمة الرئيسية</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== [النظام الإداري] شاشة اختيار القسم ==================== -->
+<div id="selection-view" style="display:none;">
+    <div class="selection-wrapper">
+        <div style="text-align:left;padding:0 20px;width:100%;max-width:900px;box-sizing:border-box;margin-bottom:10px;">
+            <button onclick="backToChoice()" style="background:none;border:none;color:#6b7280;cursor:pointer;font-family:'Cairo';font-size:1rem;text-decoration:underline;">← القائمة الرئيسية</button>
+        </div>
+        <h1 class="header-title">أهلاً بك .. يرجى اختيار القسم المطلوب إدارته</h1>
+        <div class="sections-container">
+            <!-- [تعديل 3] تغيير اسم قسم الإدارة العامة -->
+            <div class="section-card card-mall" onclick="enterDashboard('الإدارة العامة')">
+                <div class="section-icon">🏢</div>
+                <div class="section-title-card">الإدارة العامة</div>
+                <p style="color:#718096;">إدارة المستودع الرئيسي، التجار، والموظفين</p>
+            </div>
+            <div class="section-card card-women" onclick="enterDashboard('قسم الألبسة النسائية')">
+                <div class="section-icon">👗</div>
+                <div class="section-title-card">القسم النسائي</div>
+                <p style="color:#718096;">مبيعات ومستودع الألبسة النسائية</p>
+            </div>
+            <div class="section-card card-kids" onclick="enterDashboard('قسم الألبسة الولادية')">
+                <div class="section-icon">🧸</div>
+                <div class="section-title-card">القسم الولادي</div>
+                <p style="color:#718096;">مبيعات ومستودع الألبسة الولادية</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== [النظام الإداري] لوحة التحكم ==================== -->
+<div id="admin-dashboard-view" style="display:none;">
+    <header class="admin-header">
+        <div><h2 id="pageTitle">جاري التحميل...</h2></div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span style="color:#cbd5e0;font-size:14px;">تاريخ اليوم: <span id="currentDate"></span></span>
+            <span style="color:#fbd38d;font-weight:bold;">سعر الدولار: <span id="displayUsdRate">15000</span> ل.س</span>
+            <button class="btn-admin btn-yellow" onclick="openModal('usdModal')">💵 تحديد سعر الدولار</button>
+            <button class="btn-admin btn-gray" onclick="backToChoice()">القائمة الرئيسية</button>
+            <button class="btn-admin btn-red" onclick="adminLogout()">تسجيل خروج</button>
+        </div>
+    </header>
+
+    <div class="admin-layout-container">
+        <aside class="sidebar">
+            <!-- [تعديل 4] تغيير اسم الداشبورد -->
+            <button class="nav-btn active" onclick="showSection('dashboard-section', this)">📊 المعلومات الرئيسية</button>
+            <button class="nav-btn" onclick="showSection('add-product-section', this)">📦 إدخال منتج جديد</button>
+            <button class="nav-btn" onclick="showSection('main-warehouse-section', this)">🏢 مستودع عام</button>
+            <button class="nav-btn" onclick="showSection('surplus-warehouse-section', this)">📦 مستودع فائض</button>
+            <button class="nav-btn" onclick="showSection('employees-section', this)">👥 إدارة الموظفين</button>
+            <button class="nav-btn" onclick="showSection('merchants-section', this)">🤝 إدارة التجار</button>
+            <button class="nav-btn" style="margin-top:auto;background-color:#c53030!important;color:white;" onclick="openModal('discountModal')">٪ خصم على حزمة موديلات</button>
+            <button class="nav-btn" style="background-color:#2c5282!important;color:white;margin-top:5px;" onclick="openModal('modelDiscountModal')">🏷️ خصم موديل محدد</button>
+        </aside>
+
+        <main class="admin-main-content">
+
+            <!-- ===== المعلومات الرئيسية ===== -->
+            <section id="dashboard-section" class="content-section active-section">
+                <h3 style="margin-bottom:20px;">📊 المعلومات الرئيسية والإحصائيات المالية</h3>
+                <div class="dashboard-cards">
+                    <div class="admin-card">
+                        <h4 style="color:#718096;margin-bottom:10px;font-size:16px;">المبيعات اليومية</h4>
+                        <p style="font-size:28px;font-weight:bold;color:#2d3748;margin-bottom:10px;">125 قطعة</p>
+                        <hr style="margin:10px 0;border:0;border-top:1px solid #e2e8f0;">
+                        <p style="margin-bottom:5px;">الدخل اليومي: $500 <span class="dynamic-syp" style="color:#38a169;font-weight:bold;" data-usd="500"></span></p>
+                        <p style="margin-bottom:5px;">الأسبوعي: $3,200 <span class="dynamic-syp" style="color:#38a169;font-weight:bold;" data-usd="3200"></span></p>
+                        <p>الشهري: $12,500 <span class="dynamic-syp" style="color:#38a169;font-weight:bold;" data-usd="12500"></span></p>
+                    </div>
+                    <div class="admin-card" style="border-top-color:#e53e3e;">
+                        <h4 style="color:#718096;margin-bottom:10px;font-size:16px;">صندوق الديون المتراكمة</h4>
+                        <p style="font-size:28px;font-weight:bold;color:#e53e3e;margin-bottom:10px;">$1,450 <span class="dynamic-syp" style="color:#38a169;font-weight:bold;" data-usd="1450"></span></p>
+                        <small style="color:#a0aec0;">آخر دين مسجل بواسطة: كاشير (أحمد)</small>
+                    </div>
+                    <div class="admin-card" style="border-top-color:#ecc94b;">
+                        <h4 style="color:#718096;margin-bottom:10px;font-size:16px;">المصاريف المسحوبة من الغلة</h4>
+                        <p style="margin-bottom:5px;">اليوم: $50 (سبب: ضيافة وتصليح)</p>
+                        <p style="margin-bottom:5px;">الأسبوع: $210</p>
+                        <p>الشهري: $850</p>
+                        <hr style="margin:10px 0;border:0;border-top:1px solid #e2e8f0;">
+                        <small style="color:#a0aec0;">تاريخ آخر سحب: 2026-04-10</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== [تعديل 5] إدخال منتج جديد - حقل التاجر نصي ===== -->
+            <section id="add-product-section" class="content-section">
+                <h3 style="margin-bottom:20px;">📦 إدخال منتج جديد إلى المستودع</h3>
+                <div class="admin-card" style="max-width:800px;margin:0 auto;background-color:#f7fafc;">
+                    <div class="modal-form-grid">
+                        <div class="modal-field">
+                            <label>اسم الموديل *</label>
+                            <input type="text" id="prodName" placeholder="مثال: قميص رجالي شتوي">
+                        </div>
+                        <div class="modal-field">
+                            <label>رقم الموديل (الباركود) *</label>
+                            <input type="text" id="prodModelNum" placeholder="مثال: SH-2024">
+                        </div>
+                        <!-- [تعديل 5] تم تغيير القائمة المنسدلة إلى حقل نصي -->
+                        <div class="modal-field">
+                            <label>التاجر المورد *</label>
+                            <input type="text" id="prodSupplier" placeholder="اكتب اسم التاجر أو الشركة...">
+                        </div>
+                        <div class="modal-field">
+                            <label>الكمية المدخلة *</label>
+                            <input type="number" id="prodQuantity" placeholder="العدد" min="1">
+                        </div>
+                        <div class="modal-field">
+                            <label>التكلفة (دولار) *</label>
+                            <input type="number" id="prodCost" placeholder="سعر التكلفة" step="0.01">
+                        </div>
+                        <div class="modal-field">
+                            <label>سعر الجملة (دولار) *</label>
+                            <input type="number" id="prodWholesale" placeholder="سعر مبيع الجملة" step="0.01">
+                        </div>
+                        <div class="modal-field">
+                            <label>سعر المفرق (دولار) *</label>
+                            <input type="number" id="prodRetail" placeholder="سعر مبيع المفرق" step="0.01">
+                        </div>
+                        <!-- [تعديل 10] تاريخ تلقائي -->
+                        <div class="modal-field">
+                            <label>تاريخ الإدخال</label>
+                            <input type="date" id="prodAddDate" readonly style="background:#f0f4f8;cursor:not-allowed;">
+                        </div>
+                    </div>
+                    <button onclick="submitAddProduct()" style="background-color:#3182ce;color:white;border:none;padding:14px 25px;border-radius:6px;cursor:pointer;font-weight:bold;width:100%;font-family:'Cairo';font-size:1rem;margin-top:5px;">
+                        💾 حفظ المنتج في المستودع
+                    </button>
+                    <div id="prodMsg" style="margin-top:12px;text-align:center;font-weight:600;min-height:20px;"></div>
+                </div>
+            </section>
+
+            <!-- ===== [تعديل 6] المستودع العام - إضافة زر النقل للفائض ===== -->
+            <section id="main-warehouse-section" class="content-section">
+                <h3 style="margin-bottom:20px;">🏢 المستودع العام - جرد البضاعة المتوفرة</h3>
+                <div class="search-bar">
+                    <input type="text" id="warehouseSearch" placeholder="بحث برقم الموديل أو اسم التاجر أو اسم المنتج..."
+                        oninput="renderWarehouse(this.value)">
+                    <button class="btn-admin btn-green" onclick="renderWarehouse(document.getElementById('warehouseSearch').value)">🔍 بحث</button>
+                    <!-- [تعديل 6] زر نقل البضاعة للمستودع الفائض -->
+                    <button class="btn-admin btn-orange" onclick="openModal('transferModal')">📤 نقل إلى مستودع الفائض</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table" id="warehouseTableEl">
+                        <thead>
+                            <tr>
+                                <th>الموديل</th>
+                                <th>رقم الموديل</th>
+                                <th>التاجر</th>
+                                <th>الكمية</th>
+                                <th>التكلفة</th>
+                                <th>سعر الجملة</th>
+                                <th>سعر المفرق</th>
+                                <th>تاريخ الإدخال</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="warehouseTbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== [تعديل 7] مستودع الفائض - بحث + جدول معدّل ===== -->
+            <section id="surplus-warehouse-section" class="content-section">
+                <h3 style="margin-bottom:20px;">📦 مستودع الفائض - البضاعة المدورة والزائدة</h3>
+                <div class="search-bar">
+                    <input type="text" id="surplusSearch" placeholder="بحث باسم الموديل أو رقمه..."
+                        oninput="renderSurplus(this.value)">
+                    <button class="btn-admin btn-green" onclick="renderSurplus(document.getElementById('surplusSearch').value)">🔍 بحث</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>اسم الموديل</th>
+                                <th>الرقم</th>
+                                <th>الكمية الفائضة</th>
+                                <th>السعر بالجملة ($)</th>
+                                <th>السعر بالمفرق ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="surplusTbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== [تعديل 8] إدارة الموظفين ===== -->
+            <section id="employees-section" class="content-section">
+                <h3 style="margin-bottom:20px;">👥 إدارة الموظفين وحركة الدوام</h3>
+                <div class="admin-action-bar">
+                    <button class="btn-admin btn-blue" onclick="openModal('addEmployeeModal')">➕ إضافة موظف جديد</button>
+                    <button class="btn-admin btn-red"  onclick="openModal('deleteEmployeeModal')">🚫 فصل موظف</button>
+                    <button class="btn-admin btn-yellow" onclick="openLoanModal()">💰 إضافة سلفة</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>اسم الموظف</th>
+                                <th>الباركود</th>
+                                <th>القسم</th>
+                                <th>الراتب</th>
+                                <th>الغيابات</th>
+                                <th>السلف المسحوبة</th>
+                                <!-- [تعديل 8] إضافة المبلغ الكلي المقترض -->
+                                <th>إجمالي السلف</th>
+                                <th>تاريخ التعيين</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== [تعديل 9] إدارة التجار ===== -->
+            <section id="merchants-section" class="content-section">
+                <h3 style="margin-bottom:20px;">🤝 إدارة التجار والحسابات</h3>
+                <div class="admin-action-bar">
+                    <!-- [تعديل 9] استبدال زر إضافة تاجر بزر تسديد دفعة -->
+                    <button class="btn-admin btn-green" onclick="openPayMerchantModal()">💵 تسديد دفعة مالية</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>اسم التاجر / الشركة</th>
+                                <!-- [تعديل 9] حذف رقم الهاتف -->
+                                <th>إجمالي البضاعة الموردة</th>
+                                <th>الدفعات المسددة</th>
+                                <th>الرصيد المتبقي (له)</th>
+                                <th>كشف حساب</th>
+                            </tr>
+                        </thead>
+                        <tbody id="merchantsTbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+
+<!-- ==================== النوافذ المنبثقة ==================== -->
+
+<!-- سعر الدولار -->
+<div id="usdModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="modal-title">💵 تعديل سعر صرف الدولار</h3>
+        <p style="margin:0 0 15px;font-size:14px;color:#718096;">سيتم تحديث جميع الأسعار تلقائياً بناءً على هذا السعر</p>
+        <input type="number" id="newUsdRate" placeholder="أدخل السعر الجديد بالليرة السورية"
+            style="width:100%;padding:12px;border:1px solid #cbd5e0;border-radius:6px;font-family:'Cairo';margin-bottom:20px;box-sizing:border-box;">
+        <div class="modal-footer">
+            <button class="btn-admin btn-gray" onclick="closeModal('usdModal')">إلغاء</button>
+            <button class="btn-admin btn-green" onclick="updateUsdRate()">✅ تحديث الآن</button>
+        </div>
+    </div>
+</div>
+
+<!-- خصم حزمة -->
+<div id="discountModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="modal-title">٪ تطبيق خصم على حزمة موديلات</h3>
+        <div class="modal-field" style="margin-bottom:15px;">
+            <label>اختر التاجر أو القسم</label>
+            <select style="padding:10px;border:1px solid #cbd5e0;border-radius:6px;font-family:'Cairo';">
+                <option>كل البضاعة</option>
+                <option>بضاعة شركة الأمل</option>
+                <option>قسم الألبسة النسائية</option>
+            </select>
+        </div>
+        <div class="modal-field">
+            <label>نسبة الخصم (%)</label>
+            <input type="number" placeholder="مثال: 10" style="font-family:'Cairo';">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-admin btn-gray" onclick="closeModal('discountModal')">إلغاء</button>
+            <button class="btn-admin btn-red" onclick="alert('تم تطبيق الخصم على الحزمة');closeModal('discountModal');">تطبيق الخصم</button>
+        </div>
+    </div>
+</div>
+
+<!-- خصم موديل محدد -->
+<div id="modelDiscountModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="modal-title">🏷️ خصم على موديل محدد</h3>
+        <div class="modal-field" style="margin-bottom:15px;">
+            <label>رقم الموديل (الباركود)</label>
+            <input type="text" placeholder="أدخل رقم الموديل" style="font-family:'Cairo';">
+        </div>
+        <div class="modal-field">
+            <label>السعر الجديد (دولار)</label>
+            <input type="number" placeholder="أدخل السعر الجديد بعد الخصم" style="font-family:'Cairo';">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-admin btn-gray" onclick="closeModal('modelDiscountModal')">إلغاء</button>
+            <button class="btn-admin btn-blue" onclick="alert('تم تحديث سعر الموديل');closeModal('modelDiscountModal');">تحديث السعر</button>
+        </div>
+    </div>
+</div>
+
+<!-- [تعديل 6] مودال نقل البضاعة للمستودع الفائض -->
+<div id="transferModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="modal-title">📤 نقل بضاعة إلى مستودع الفائض</h3>
+        <div class="modal-form-grid">
+            <div class="modal-field full-width">
+                <label>رقم الموديل المراد نقله *</label>
+                <input type="text" id="transferModelNum" placeholder="أدخل رقم الموديل (مثال: MD-99)">
+            </div>
+            <div class="modal-field">
+                <label>الكمية المراد نقلها *</label>
+                <input type="number" id="transferQty" placeholder="عدد القطع" min="1">
+            </div>
+            <!-- [تعديل 10] تاريخ تلقائي -->
+            <div class="modal-field">
+                <label>تاريخ النقل</label>
+                <input type="date" id="transferDate" readonly style="background:#f0f4f8;cursor:not-allowed;">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-admin btn-gray" onclick="closeModal('transferModal')">إلغاء</button>
+            <button class="btn-admin btn-orange" onclick="submitTransferToSurplus()">📤 تنفيذ النقل</button>
+        </div>
+    </div>
+</div>
+
+<!-- [تعديل 8] مودال إضافة موظف جديد -->
+<div id="addEmployeeModal" class="modal-overlay">
+    <div class="modal-content modal-content-lg">
+        <h3 class="modal-title">➕ إضافة موظف جديد</h3>
+        <div class="modal-form-grid">
+            <div class="modal-field">
+                <label>اسم الموظف الكامل *</label>
+                <input type="text" id="newEmpName" placeholder="الاسم الرباعي">
+            </div>
+            <div class="modal-field">
+                <label>المسمى الوظيفي *</label>
+                <input type="text" id="newEmpJob" placeholder="مثال: كاشير، مبيعات، مستودع...">
+            </div>
+            <div class="modal-field">
+                <label>الراتب الأساسي (دولار) *</label>
+                <input type="number" id="newEmpSalary" placeholder="مثال: 150" step="0.01">
+            </div>
+            <div class="modal-field">
+                <label>الباركود الخاص *</label>
+                <input type="text" id="newEmpBarcode" placeholder="مثال: EMP-1003">
+            </div>
+            <div class="modal-field">
+                <label>القسم *</label>
+                <select id="newEmpSection" style="padding:10px;border:1px solid #cbd5e0;border-radius:6px;font-family:'Cairo';">
+                    <option value="">اختر القسم...</option>
+                    <option value="الإدارة العامة">الإدارة العامة</option>
+                    <option value="القسم النسائي">القسم النسائي</option>
+                    <option value="القسم الولادي">القسم الولادي</option>
+                </select>
+            </div>
+            <div class="modal-field">
+                <label>رقم الهاتف</label>
+                <input type="text" id="newEmpPhone" placeholder="09XXXXXXXX">
+            </div>
+            <div class="modal-field">
+                <label>العنوان</label>
+                <input type="text" id="newEmpAddress" placeholder="مثال: دمشق - المزة">
+            </div>
+            <div class="modal-field">
+                <label>الحالة الاجتماعية</label>
+                <select id="newEmpStatus" style="padding:10px;border:1px solid #cbd5e0;border-radius:6px;font-family:'Cairo';">
+                    <option value="أعزب">أعزب</option>
+                    <option value="متزوج">متزوج</option>
+                </select>
+            </div>
+            <!-- [تعديل 10] تاريخ تعيين تلقائي -->
+            <div class="modal-field">
+                <label>تاريخ التعيين</label>
+                <input type="date" id="newEmpDate" readonly style="background:#f0f4f8;cursor:not-allowed;">
+            </div>
+            <div class="modal-field">
+                <label>ملاحظات</label>
+                <input type="text" id="newEmpNotes" placeholder="أي ملاحظات إضافية...">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-admin btn-gray" onclick="closeModal('addEmployeeModal')">إلغاء</button>
+            <button class="btn-admin btn-blue" onclick="submitAddEmployee()">✅ حفظ الموظف</button>
+        </div>
+    </div>
+</div>
+
+<!-- [تعديل 8] مودال فصل موظف -->
+<div id="deleteEmployeeModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="modal-title">🚫 فصل موظف</h3>
+        <p style="color:#718096;font-size:.9rem;margin-bottom:20px;">يرجى إدخال اسم الموظف والباركود الخاص به للتحقق من الهوية</p>
+        <div class="modal-form-grid">
+            <div class="modal-field full-width">
+                <label>اسم الموظف *</label>
+                <input type="text" id="delEmpName" placeholder="الاسم الكامل للموظف">
+            </div>
+            <div class="modal-field full-width">
+                <label>الباركود الخاص *</label>
+                <input type="text" id="delEmpBarcode" placeholder="مثال: EMP-1001">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-admin btn-gray" onclick="closeModal('deleteEmployeeModal')">إلغاء</button>
+            <button class="btn-admin btn-red" onclick="submitDeleteEmployee()">🚫 تأكيد الفصل</button>
+        </div>
+    </div>
+</div>
+
+<!-- [تعديل 8] مودال إضافة سلفة -->
+<div id="addLoanModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="modal-title">💰 إضافة سلفة لموظف</h3>
+        <div class="modal-form-grid">
+            <div class="modal-field full-width">
+                <label>اسم الموظف *</label>
+                <select id="loanEmpSelect" style="padding:10px;border:1px solid #cbd5e0;border-radius:6px;font-family:'Cairo';"></select>
+            </div>
+            <div class="modal-field">
+                <label>مبلغ السلفة (دولار) *</label>
+                <input type="number" id="loanAmount" placeholder="0.00" step="0.01" min="0">
+            </div>
+            <!-- [تعديل 10] تاريخ تلقائي -->
+            <div class="modal-field">
+                <label>تاريخ السلفة</label>
+                <input type="date" id="loanDate" readonly style="background:#f0f4f8;cursor:not-allowed;">
+            </div>
+            <div class="modal-field full-width">
+                <label>سبب السلفة</label>
+                <input type="text" id="loanReason" placeholder="مثال: سلفة شخصية، ظرف طارئ...">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-admin btn-gray" onclick="closeModal('addLoanModal')">إلغاء</button>
+            <button class="btn-admin btn-yellow" onclick="submitAddLoan()">✅ تسجيل السلفة</button>
+        </div>
+    </div>
+</div>
+
+<!-- [تعديل 8] مودال تعديل موظف -->
+<div id="editEmployeeModal" class="modal-overlay">
+    <div class="modal-content modal-content-lg">
+        <h3 class="modal-title">✏️ تعديل بيانات الموظف</h3>
+        <div class="modal-form-grid">
+            <div class="modal-field">
+                <label>الاسم الكامل</label>
+                <input type="text" id="editEmpName">
+            </div>
+            <div class="modal-field">
+                <label>المسمى الوظيفي</label>
+                <input type="text" id="editEmpJob">
+            </div>
+            <div class="modal-field">
+                <label>الراتب (دولار)</label>
+                <input type="number" id="editEmpSalary" step="0.01">
+            </div>
+            <div class="modal-field">
+                <label>الباركود</label>
+                <input type="text" id="editEmpBarcode">
+            </div>
+            <div class="modal-field">
+                <label>القسم</label>
+                <select id="editEmpSection" style="padding:10px;border:1px solid #cbd5e0;border-radius:6px;font-family:'Cairo';">
+                    <option value="الإدارة العامة">الإدارة العامة</option>
+                    <option value="القسم النسائي">القسم النسائي</option>
+                    <option value="القسم الولادي">القسم الولادي</option>
+                </select>
+            </div>
+            <div class="modal-field">
+                <label>رقم الهاتف</label>
+                <input type="text" id="editEmpPhone">
+            </div>
+            <div class="modal-field">
+                <label>عدد الغيابات (أيام)</label>
+                <input type="number" id="editEmpAbsences" min="0">
+            </div>
+            <div class="modal-field">
+                <label>ملاحظات</label>
+                <input type="text" id="editEmpNotes">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-admin btn-gray" onclick="closeModal('editEmployeeModal')">إلغاء</button>
+            <button class="btn-admin btn-blue" onclick="submitEditEmployee()">💾 حفظ التعديلات</button>
+        </div>
+    </div>
+</div>
+
+<!-- [تعديل 9] مودال تسديد دفعة للتاجر -->
+<div id="payMerchantModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="modal-title">💵 تسديد دفعة مالية لتاجر</h3>
+        <div class="modal-form-grid">
+            <div class="modal-field full-width">
+                <label>اسم التاجر *</label>
+                <select id="payMerchSelect" style="padding:10px;border:1px solid #cbd5e0;border-radius:6px;font-family:'Cairo';"></select>
+            </div>
+            <div class="modal-field">
+                <label>المبلغ المسدد (دولار) *</label>
+                <input type="number" id="payMerchAmount" placeholder="0.00" step="0.01" min="0">
+            </div>
+            <!-- [تعديل 10] تاريخ تلقائي -->
+            <div class="modal-field">
+                <label>تاريخ التسديد</label>
+                <input type="date" id="payMerchDate" readonly style="background:#f0f4f8;cursor:not-allowed;">
+            </div>
+            <div class="modal-field full-width">
+                <label>ملاحظة</label>
+                <input type="text" id="payMerchNote" placeholder="مثال: دفعة جزئية، تسوية نهاية الشهر...">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-admin btn-gray" onclick="closeModal('payMerchantModal')">إلغاء</button>
+            <button class="btn-admin btn-green" onclick="submitPayMerchant()">✅ تسجيل التسديد</button>
+        </div>
+    </div>
+</div>
+
+<!-- [تعديل 9] مودال تفاصيل التاجر -->
+<div id="merchantDetailsModal" class="modal-overlay">
+    <div class="modal-content modal-content-lg">
+        <h3 class="modal-title">📋 كشف حساب التاجر: <span id="merchantDetailName" style="color:#2b6cb0;"></span></h3>
+        <div class="detail-stats">
+            <div class="detail-stat-box">
+                <div class="stat-label">إجمالي البضاعة الموردة</div>
+                <div class="stat-value" id="merchantDetailTotal" style="color:#2d3748;">-</div>
+            </div>
+            <div class="detail-stat-box">
+                <div class="stat-label">إجمالي المسدد</div>
+                <div class="stat-value" id="merchantDetailPaid" style="color:#38a169;">-</div>
+            </div>
+            <div class="detail-stat-box">
+                <div class="stat-label">الرصيد المتبقي (مستحق له)</div>
+                <div class="stat-value" id="merchantDetailRem">-</div>
+            </div>
+        </div>
+        <h4 style="margin-bottom:10px;color:#4a5568;">📅 سجل المدفوعات التفصيلي</h4>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>تاريخ التسديد</th>
+                    <th>المبلغ المسدد ($)</th>
+                    <th>ملاحظة</th>
+                </tr>
+            </thead>
+            <tbody id="merchantDetailTbody"></tbody>
+        </table>
+        <div class="modal-footer">
+            <button class="btn-admin btn-blue" onclick="closeModal('merchantDetailsModal')">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== JavaScript الموحد ==================== -->
+<script>
+
+// ============================================================
+// === وظائف التنقل بين النظامين
+// ============================================================
+
+function showCashierLogin() {
+    hideAllScreens();
+    document.getElementById('login-screen').style.display = 'flex';
+    document.body.style.cssText = 'display:flex;justify-content:center;align-items:center;min-height:100vh;';
+}
+
+// [تعديل 2] مسح بيانات تسجيل الدخول عند العودة للشاشة
+function showAdminLogin() {
+    hideAllScreens();
+    document.getElementById('usernameInput').value = '';
+    document.getElementById('adminPasswordInput').value = '';
+    document.getElementById('admin-login-view').style.display = 'flex';
+    document.body.style.cssText = 'display:block;';
+}
+
+function backToChoice() {
+    hideAllScreens();
+    CURRENT_BRANCH = '';
+    // [تعديل 2] مسح بيانات الإدارة عند العودة
+    const usrInput = document.getElementById('usernameInput');
+    const pwdInput = document.getElementById('adminPasswordInput');
+    if (usrInput) usrInput.value = '';
+    if (pwdInput) pwdInput.value = '';
+    document.getElementById('system-choice-screen').style.display = 'flex';
+    document.body.style.cssText = 'display:flex;justify-content:center;align-items:center;min-height:100vh;';
+    ['password-mall','password-women','password-kids'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+    });
+    const errEl = document.getElementById('login-error');
+    if (errEl) { errEl.textContent = ''; errEl.classList.remove('active'); }
+}
+
+function hideAllScreens() {
+    ['system-choice-screen','login-screen','dashboard-screen',
+     'admin-login-view','selection-view','admin-dashboard-view'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+    });
+    document.body.style.cssText = 'display:block;';
+}
+
+// ============================================================
+// === JavaScript: نظام الكاشير (بدون تعديل)
+// ============================================================
+function login(branch) {
+    const errorElement = document.getElementById('login-error');
+    const passwords = { mall: "111", women: "222", kids: "333" };
+    const enteredPassword = document.getElementById(`password-${branch}`).value;
+    if (enteredPassword === passwords[branch]) {
+        errorElement.textContent = "";
+        errorElement.classList.remove('active');
+        openDashboard(branch);
+    } else {
+        errorElement.textContent = "❌ كلمة المرور غير صحيحة، يرجى المحاولة مرة أخرى!";
+        errorElement.classList.add('active');
+        document.getElementById(`password-${branch}`).value = '';
+        document.getElementById(`password-${branch}`).focus();
+    }
+}
+
+document.querySelectorAll('input[type="password"]').forEach(input => {
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const idParts = this.id.split('-');
+            if (idParts[0] === 'password' && idParts[1] !== 'admin') login(idParts[1]);
+        }
+    });
+});
+
+const products = {
+    "101": { original: 15000, discounted: 13000 },
+    "102": { original: 45000, discounted: 40000 },
+    "103": { original: 25000, discounted: 22000 }
+};
+
+let CURRENT_BRANCH = '';
+let items = [];
+let payments = [];
+
+const branchConfig = {
+    mall: {
+        title: 'لوحة تحكم فرع: 🏢 المول',
+        empTitle: '🏢 إدارة مبيعات الموظفين',
+        cashMsg: 'تمت الإضافة لصندوق [المول] بنجاح',
+        theme: 'theme-mall', hasRent: true,
+        archiveKey: 'last_archive_date_mall', archiveStore: 'expenses_archive_mall'
+    },
+    women: {
+        title: 'لوحة تحكم فرع: 🛍️ المحل النسائي',
+        empTitle: '🛍️ إدارة مبيعات الموظفين',
+        cashMsg: 'تمت الإضافة لصندوق [النسائي] بنجاح',
+        theme: 'theme-women', hasRent: false,
+        archiveKey: 'last_archive_date', archiveStore: 'expenses_archive'
+    },
+    kids: {
+        title: 'لوحة تحكم فرع: 🧸 المحل الولادي',
+        empTitle: '🧸 إدارة مبيعات الموظفين',
+        cashMsg: 'تمت الإضافة لصندوق [الولادي] بنجاح',
+        theme: 'theme-kids', hasRent: false,
+        archiveKey: 'last_archive_date_kids', archiveStore: 'expenses_archive_kids'
+    }
+};
+
+function openDashboard(branch) {
+    CURRENT_BRANCH = branch;
+    const cfg = branchConfig[branch];
+    hideAllScreens();
+    document.getElementById('dashboard-screen').style.display = 'block';
+    document.body.style.cssText = 'display:block;';
+    const dashBody = document.querySelector('.dashboard-body');
+    dashBody.className = 'dashboard-body ' + cfg.theme;
+    document.getElementById('branch-title').textContent = cfg.title;
+    document.getElementById('emp-section-title').textContent = cfg.empTitle;
+    document.title = cfg.title;
+    document.getElementById('sub-tab-rent').style.display = cfg.hasRent ? '' : 'none';
+    document.getElementById('page-control').style.display = 'block';
+    document.getElementById('page-emp-sales').style.display = 'none';
+    document.getElementById('page-expense').style.display = 'none';
+    document.querySelectorAll('.main-tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-control').classList.add('active');
+    document.getElementById('content-cash').style.display = 'block';
+    document.getElementById('content-debt').style.display = 'none';
+    document.getElementById('content-rent').style.display = 'none';
+    document.querySelectorAll('.sub-tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById('sub-tab-cash').classList.add('active');
+    checkAndArchive();
+    const today = getToday();
+    ['expDate','debtDate','payDate'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+    if (cfg.hasRent) { ['rentStart','rentEnd'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; }); }
+    updateBranchUI();
+}
+
+function doLogout() {
+    CURRENT_BRANCH = '';
+    hideAllScreens();
+    document.getElementById('login-screen').style.display = 'flex';
+    document.body.style.cssText = 'display:flex;justify-content:center;align-items:center;min-height:100vh;';
+    ['password-mall','password-women','password-kids'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('login-error').textContent = '';
+    document.getElementById('login-error').classList.remove('active');
+    document.title = 'تسجيل الدخول - نظام الكاشير';
+}
+
+const getToday = () => new Date().toISOString().split('T')[0];
+
+const getStartOfWeek = () => {
+    const d = new Date(); const day = d.getDay();
+    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+    return new Date(d.setDate(diff)).toISOString().split('T')[0];
+};
+const getStartOfMonth = () => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
+};
+const formatCurr = (num) => `${(num || 0).toLocaleString()} ل.س`;
+const getStored = () => JSON.parse(localStorage.getItem('allBranchExpenses')) || {};
+const saveStored = (data) => localStorage.setItem('allBranchExpenses', JSON.stringify(data));
+
+function checkAndArchive() {
+    const cfg = branchConfig[CURRENT_BRANCH];
+    const all = getStored(); const branchData = all[CURRENT_BRANCH] || [];
+    if (branchData.length === 0) return;
+    const lastArchiveDate = localStorage.getItem(cfg.archiveKey); const today = getToday();
+    if (lastArchiveDate !== today) {
+        let archive = JSON.parse(localStorage.getItem(cfg.archiveStore)) || [];
+        archive.push({ branch: CURRENT_BRANCH, date: lastArchiveDate || 'قبل التفعيل', timestamp: new Date().toLocaleString() });
+        localStorage.setItem(cfg.archiveStore, JSON.stringify(archive));
+        localStorage.setItem(cfg.archiveKey, today);
+    }
+}
+
+function clearAllForms() {
+    items = []; payments = [];
+    const empNameInput = document.getElementById('employeeName'); if (empNameInput) empNameInput.value = '';
+    updateEmpUI();
+    ['paidAmount','notes','barcodeInput','debtBarcodeInput','debtName','debtItemName',
+     'debtModelNum','debtAmount','expType','expAmount','rentName','rentAmount'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+    });
+    if (document.getElementById('priceDisplaySection')) document.getElementById('priceDisplaySection').style.display = 'none';
+    if (document.getElementById('debtPriceDisplaySection')) document.getElementById('debtPriceDisplaySection').style.display = 'none';
+    const today = getToday();
+    ['expDate','debtDate','payDate','rentStart','rentEnd'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+}
+
+function checkBarcode(code) {
+    const display = document.getElementById('priceDisplaySection');
+    if (products[code]) {
+        document.getElementById('valOriginal').innerText = products[code].original.toLocaleString() + " ل.س";
+        document.getElementById('valDiscounted').innerText = products[code].discounted.toLocaleString() + " ل.س";
+        display.style.display = 'block';
+    } else { display.style.display = 'none'; }
+}
+
+function checkDebtBarcode(code) {
+    const display = document.getElementById('debtPriceDisplaySection');
+    const debtAmountInput = document.getElementById('debtAmount');
+    if (products[code]) {
+        document.getElementById('debtValOriginal').innerText = products[code].original.toLocaleString() + " ل.س";
+        document.getElementById('debtValDiscounted').innerText = products[code].discounted.toLocaleString() + " ل.س";
+        debtAmountInput.value = products[code].discounted;
+        display.style.display = 'block';
+    } else { display.style.display = 'none'; debtAmountInput.value = ''; }
+}
+
+function showPage(pageId) {
+    clearAllForms();
+    document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.main-tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById(pageId).style.display = 'block';
+    document.getElementById(pageId.replace('page-','tab-')).classList.add('active');
+    if (pageId === 'page-expense') updateBranchUI();
+}
+
+function showSubContent(contentId) {
+    document.querySelectorAll('.sub-content').forEach(c => c.style.display = 'none');
+    document.querySelectorAll('.sub-tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById(contentId).style.display = 'block';
+    document.getElementById(contentId.replace('content-','sub-tab-')).classList.add('active');
+}
+
+function addItem() {
+    const name = document.getElementById('itemName').value; const price = parseFloat(document.getElementById('itemPrice').value);
+    if (!name || isNaN(price)) return;
+    items.push({ name, price }); document.getElementById('itemName').value = ''; document.getElementById('itemPrice').value = '';
+    updateEmpUI();
+}
+
+function addPayment() {
+    const amount = parseFloat(document.getElementById('payAmount').value); const date = document.getElementById('payDate').value;
+    if (isNaN(amount) || !date) return;
+    payments.push({ amount, date }); document.getElementById('payAmount').value = ''; updateEmpUI();
+}
+
+function updateEmpUI() {
+    const itemsBody = document.querySelector('#itemsTable tbody'); const paymentsBody = document.querySelector('#paymentsTable tbody');
+    if (!itemsBody || !paymentsBody) return;
+    itemsBody.innerHTML = ''; paymentsBody.innerHTML = '';
+    let total = 0, paid = 0;
+    items.forEach((it, i) => { total += it.price; itemsBody.innerHTML += `<tr><td>${it.name}</td><td>${it.price.toLocaleString()}</td><td><button class="btn-del" onclick="items.splice(${i},1);updateEmpUI()">×</button></td></tr>`; });
+    payments.forEach((pa, i) => { paid += pa.amount; paymentsBody.innerHTML += `<tr><td>${pa.date}</td><td>${pa.amount.toLocaleString()}</td><td><button class="btn-del" onclick="payments.splice(${i},1);updateEmpUI()">×</button></td></tr>`; });
+    document.getElementById('calc-total').innerText = formatCurr(total);
+    document.getElementById('calc-paid').innerText = formatCurr(paid);
+    document.getElementById('calc-rem').innerText = formatCurr(total - paid);
+}
+
+function processCash() {
+    document.getElementById('cashMessage').innerHTML = "✅ " + branchConfig[CURRENT_BRANCH].cashMsg;
+    document.getElementById('cashMessage').style.color = "green";
+    clearAllForms();
+}
+
+function saveDebt() {
+    const name = document.getElementById('debtName').value.trim();
+    const amount = document.getElementById('debtAmount').value;
+    const date = document.getElementById('debtDate').value;
+    const messageBox = document.getElementById('debtMessage');
+    if (!name || !amount || !date) { messageBox.innerHTML = "❌ يرجى تعبئة جميع الحقول!"; messageBox.style.color = "red"; return; }
+    messageBox.innerHTML = "✅ تم حفظ الدين بنجاح."; messageBox.style.color = "green"; clearAllForms();
+}
+
+function saveRent() {
+    const name = document.getElementById('rentName').value.trim();
+    const amount = document.getElementById('rentAmount').value;
+    const start = document.getElementById('rentStart').value;
+    const end = document.getElementById('rentEnd').value;
+    const messageBox = document.getElementById('rentMessage');
+    if (!name || !amount) { messageBox.innerHTML = "❌ يرجى تعبئة الاسم وقيمة الإيجار!"; messageBox.style.color = "red"; return; }
+    if (start && end && new Date(end) < new Date(start)) { messageBox.innerHTML = "❌ تاريخ (إلى) يجب أن يكون بعد (من)."; messageBox.style.color = "red"; return; }
+    messageBox.innerHTML = "✅ تم حفظ الإيجار بنجاح."; messageBox.style.color = "green";
+    document.getElementById('rentName').value = ''; document.getElementById('rentAmount').value = '';
+}
+
+function saveFullTransaction() { alert('تم حفظ المعاملة بالكامل وأرشفة البيانات.'); clearAllForms(); }
+
+function addExpense() {
+    const type = document.getElementById('expType').value.trim();
+    const amount = parseFloat(document.getElementById('expAmount').value);
+    const date = document.getElementById('expDate').value;
+    const messageBox = document.getElementById('expenseMessage');
+    if (!type || !amount || !date || amount <= 0) { messageBox.innerHTML = "❌ خطأ في البيانات!"; messageBox.style.color = "red"; return; }
+    const all = getStored();
+    if (!all[CURRENT_BRANCH]) all[CURRENT_BRANCH] = [];
+    all[CURRENT_BRANCH].push({ type, amount, date });
+    saveStored(all);
+    messageBox.innerHTML = "✅ تم الحفظ بنجاح."; messageBox.style.color = "green";
+    document.getElementById('expType').value = ''; document.getElementById('expAmount').value = '';
+    updateBranchUI();
+}
+
+function updateBranchUI() {
+    checkAndArchive();
+    const all = getStored(); const branchData = all[CURRENT_BRANCH] || [];
+    const todayStr = getToday(), weekStartStr = getStartOfWeek(), monthStartStr = getStartOfMonth();
+    let d = 0, w = 0, m = 0;
+    branchData.forEach(ex => {
+        if (!ex || !ex.date) return;
+        if (ex.date === todayStr) d += ex.amount;
+        if (ex.date >= weekStartStr) w += ex.amount;
+        if (ex.date >= monthStartStr) m += ex.amount;
+    });
+    document.getElementById('daily-total').innerText = formatCurr(d);
+    document.getElementById('weekly-total').innerText = formatCurr(w);
+    document.getElementById('monthly-total').innerText = formatCurr(m);
+}
+
+// ============================================================
+// === البيانات الإدارية
+// ============================================================
+
+let employeesData = JSON.parse(localStorage.getItem('adminEmployees')) || [
+    { id: 1, name: 'أحمد خليل', job: 'كاشير', salary: 150, barcode: 'EMP-1001',
+      section: 'الإدارة العامة', phone: '0991234567', address: 'دمشق', status: 'متزوج',
+      absences: 0, addDate: '2026-01-01', notes: '', loans: [{amount: 20, date: '2026-04-01', reason: 'سلفة شخصية'}] },
+    { id: 2, name: 'سارة محمد', job: 'مبيعات', salary: 120, barcode: 'EMP-1002',
+      section: 'القسم النسائي', phone: '0933123456', address: 'حلب', status: 'أعزب',
+      absences: 2, addDate: '2026-01-15', notes: '', loans: [] }
+];
+
+let merchantsData = JSON.parse(localStorage.getItem('adminMerchants')) || [
+    { id: 1, name: 'شركة الأمل للألبسة', totalSupplied: 5000, addDate: '2025-12-01',
+      payments: [{amount: 3500, date: '2026-03-10', note: 'دفعة جزئية'}] },
+    { id: 2, name: 'معمل النور', totalSupplied: 2200, addDate: '2025-11-15',
+      payments: [{amount: 2200, date: '2026-02-20', note: 'تسوية كاملة'}] }
+];
+
+let warehouseData = JSON.parse(localStorage.getItem('adminWarehouse')) || [
+    { id: 1, name: 'قميص قطني تركي', modelNum: 'MD-99', supplier: 'شركة الأمل', quantity: 450, cost: 10, wholesale: 15, retail: 22, addDate: '2026-01-10' },
+    { id: 2, name: 'بنطال جينز أزرق', modelNum: 'AB-20', supplier: 'معمل النور', quantity: 12, cost: 18, wholesale: 25, retail: 35, addDate: '2026-02-05' }
+];
+
+let surplusData = JSON.parse(localStorage.getItem('adminSurplus')) || [
+    { id: 1, name: 'فستان سهرة شتوي', modelNum: 'DR-55', quantity: 85, wholesale: 30, retail: 45 },
+    { id: 2, name: 'كنزة صوفية ناعمة', modelNum: 'SW-12', quantity: 30, wholesale: 18, retail: 28 }
+];
+
+let nextEmpId = employeesData.length ? Math.max(...employeesData.map(e => e.id)) + 1 : 1;
+let nextMerchId = merchantsData.length ? Math.max(...merchantsData.map(m => m.id)) + 1 : 1;
+let nextWhId = warehouseData.length ? Math.max(...warehouseData.map(w => w.id)) + 1 : 1;
+let nextSurplusId = surplusData.length ? Math.max(...surplusData.map(s => s.id)) + 1 : 1;
+let editingEmpId = null;
+
+function saveEmployees() { localStorage.setItem('adminEmployees', JSON.stringify(employeesData)); }
+function saveMerchants() { localStorage.setItem('adminMerchants', JSON.stringify(merchantsData)); }
+function saveWarehouse() { localStorage.setItem('adminWarehouse', JSON.stringify(warehouseData)); }
+function saveSurplus() { localStorage.setItem('adminSurplus', JSON.stringify(surplusData)); }
+
+const adminToday = () => new Date().toISOString().split('T')[0];
+
+// ===== عرض المستودع العام =====
+function renderWarehouse(filter = '') {
+    const tbody = document.getElementById('warehouseTbody'); if (!tbody) return;
+    const f = filter.toLowerCase();
+    const filtered = warehouseData.filter(item =>
+        !f || item.name.includes(f) || item.modelNum.toLowerCase().includes(f) || item.supplier.includes(f)
+    );
+    if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#a0aec0;padding:20px;">لا توجد نتائج</td></tr>'; return; }
+    tbody.innerHTML = filtered.map(item => `
+        <tr>
+            <td>${item.name}</td>
+            <td><strong>${item.modelNum}</strong></td>
+            <td>${item.supplier}</td>
+            <td><strong>${item.quantity}</strong></td>
+            <td>$${item.cost}</td>
+            <td>$${item.wholesale}<br><small class="dynamic-syp" style="color:#38a169;font-weight:bold;" data-usd="${item.wholesale}"></small></td>
+            <td>$${item.retail}<br><small class="dynamic-syp" style="color:#38a169;font-weight:bold;" data-usd="${item.retail}"></small></td>
+            <td><small>${item.addDate}</small></td>
+            <td>
+                <span class="status-badge ${item.quantity > 20 ? 'badge-green' : 'badge-red'}">
+                    ${item.quantity > 20 ? 'متوفر' : 'كمية منخفضة'}
+                </span>
+            </td>
+        </tr>
+    `).join('');
+    updateCurrencyDisplays();
+}
+
+// ===== عرض مستودع الفائض =====
+function renderSurplus(filter = '') {
+    const tbody = document.getElementById('surplusTbody'); if (!tbody) return;
+    const f = filter.toLowerCase();
+    const filtered = surplusData.filter(item =>
+        !f || item.name.includes(f) || item.modelNum.toLowerCase().includes(f)
+    );
+    if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#a0aec0;padding:20px;">لا توجد نتائج</td></tr>'; return; }
+    tbody.innerHTML = filtered.map(item => `
+        <tr>
+            <td>${item.name}</td>
+            <td><strong>${item.modelNum}</strong></td>
+            <td><strong>${item.quantity}</strong></td>
+            <td>$${item.wholesale}<br><small class="dynamic-syp" style="color:#38a169;font-weight:bold;" data-usd="${item.wholesale}"></small></td>
+            <td>$${item.retail}<br><small class="dynamic-syp" style="color:#38a169;font-weight:bold;" data-usd="${item.retail}"></small></td>
+        </tr>
+    `).join('');
+    updateCurrencyDisplays();
+}
+
+// ===== عرض الموظفين =====
+function renderEmployees() {
+    const tbody = document.getElementById('employeesTbody'); if (!tbody) return;
+    if (!employeesData.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#a0aec0;padding:20px;">لا يوجد موظفون مسجلون</td></tr>'; return; }
+    tbody.innerHTML = employeesData.map(emp => {
+        const lastLoan = emp.loans.length ? `$${emp.loans[emp.loans.length - 1].amount}` : '$0';
+        const totalLoans = emp.loans.reduce((s, l) => s + l.amount, 0);
+        return `
+        <tr>
+            <td><strong>${emp.name}</strong></td>
+            <td><code style="background:#edf2f7;padding:2px 6px;border-radius:3px;">${emp.barcode}</code></td>
+            <td>${emp.section}</td>
+            <td>$${emp.salary}</td>
+            <td>${emp.absences} يوم</td>
+            <td>${lastLoan}</td>
+            <td><strong style="color:${totalLoans > 0 ? '#e53e3e' : '#38a169'};">$${totalLoans}</strong></td>
+            <td><small>${emp.addDate}</small></td>
+            <td>
+                <button class="btn-admin btn-yellow" style="padding:5px 12px;font-size:.85rem;" onclick="openEditEmployee(${emp.id})">✏️ تعديل</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+// ===== عرض التجار =====
+function renderMerchants() {
+    const tbody = document.getElementById('merchantsTbody'); if (!tbody) return;
+    if (!merchantsData.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#a0aec0;padding:20px;">لا يوجد تجار مسجلون</td></tr>'; return; }
+    tbody.innerHTML = merchantsData.map(m => {
+        const totalPaid = m.payments.reduce((s, p) => s + p.amount, 0);
+        const remaining = m.totalSupplied - totalPaid;
+        return `
+        <tr>
+            <td><strong>${m.name}</strong></td>
+            <td>$${m.totalSupplied.toLocaleString()}</td>
+            <td style="color:#38a169;">$${totalPaid.toLocaleString()}</td>
+            <td><strong style="color:${remaining > 0 ? '#e53e3e' : '#38a169'};">$${remaining.toLocaleString()}</strong></td>
+            <td>
+                <button class="btn-admin btn-blue" style="padding:5px 12px;font-size:.85rem;" onclick="openMerchantDetails(${m.id})">📋 عرض التفاصيل</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+// ===== إضافة منتج للمستودع =====
+function submitAddProduct() {
+    const name = document.getElementById('prodName').value.trim();
+    const modelNum = document.getElementById('prodModelNum').value.trim();
+    const supplier = document.getElementById('prodSupplier').value.trim();
+    const quantity = parseInt(document.getElementById('prodQuantity').value);
+    const cost = parseFloat(document.getElementById('prodCost').value);
+    const wholesale = parseFloat(document.getElementById('prodWholesale').value);
+    const retail = parseFloat(document.getElementById('prodRetail').value);
+    const addDate = document.getElementById('prodAddDate').value;
+    const msgEl = document.getElementById('prodMsg');
+
+    if (!name || !modelNum || !supplier || isNaN(quantity) || isNaN(cost) || isNaN(wholesale) || isNaN(retail)) {
+        msgEl.style.color = '#e53e3e'; msgEl.textContent = '❌ يرجى تعبئة جميع الحقول الإلزامية'; return;
+    }
+    warehouseData.push({ id: nextWhId++, name, modelNum, supplier, quantity, cost, wholesale, retail, addDate });
+    saveWarehouse();
+    msgEl.style.color = '#38a169'; msgEl.textContent = '✅ تمت إضافة المنتج إلى المستودع بنجاح';
+    ['prodName','prodModelNum','prodSupplier','prodQuantity','prodCost','prodWholesale','prodRetail'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('prodAddDate').value = adminToday();
+    setTimeout(() => { msgEl.textContent = ''; }, 3000);
+}
+
+// ===== نقل بضاعة للفائض =====
+function submitTransferToSurplus() {
+    const modelNum = document.getElementById('transferModelNum').value.trim();
+    const qty = parseInt(document.getElementById('transferQty').value);
+    if (!modelNum || isNaN(qty) || qty <= 0) { alert('يرجى تعبئة رقم الموديل والكمية'); return; }
+    const item = warehouseData.find(w => w.modelNum === modelNum);
+    if (!item) { alert('رقم الموديل غير موجود في المستودع العام'); return; }
+    if (qty > item.quantity) { alert(`الكمية المطلوبة (${qty}) أكبر من المتاح (${item.quantity})`); return; }
+    item.quantity -= qty;
+    const existing = surplusData.find(s => s.modelNum === modelNum);
+    if (existing) { existing.quantity += qty; } else {
+        surplusData.push({ id: nextSurplusId++, name: item.name, modelNum: item.modelNum, quantity: qty, wholesale: item.wholesale, retail: item.retail });
+    }
+    saveWarehouse(); saveSurplus(); renderWarehouse(); renderSurplus();
+    closeModal('transferModal');
+    document.getElementById('transferModelNum').value = '';
+    document.getElementById('transferQty').value = '';
+    alert(`✅ تم نقل ${qty} قطعة من (${item.name}) إلى مستودع الفائض بنجاح`);
+}
+
+// ===== وظائف الموظفين =====
+function submitAddEmployee() {
+    const name = document.getElementById('newEmpName').value.trim();
+    const job  = document.getElementById('newEmpJob').value.trim();
+    const salary = parseFloat(document.getElementById('newEmpSalary').value);
+    const barcode = document.getElementById('newEmpBarcode').value.trim();
+    const section = document.getElementById('newEmpSection').value;
+    const phone = document.getElementById('newEmpPhone').value.trim();
+    const address = document.getElementById('newEmpAddress').value.trim();
+    const status = document.getElementById('newEmpStatus').value;
+    const addDate = document.getElementById('newEmpDate').value;
+    const notes = document.getElementById('newEmpNotes').value.trim();
+    if (!name || !job || isNaN(salary) || !barcode || !section) { alert('يرجى تعبئة جميع الحقول الإلزامية (*)'); return; }
+    employeesData.push({ id: nextEmpId++, name, job, salary, barcode, section, phone, address, status, addDate, notes, absences: 0, loans: [] });
+    saveEmployees(); renderEmployees(); closeModal('addEmployeeModal');
+    ['newEmpName','newEmpJob','newEmpSalary','newEmpBarcode','newEmpPhone','newEmpAddress','newEmpNotes'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('newEmpSection').value = '';
+}
+
+function submitDeleteEmployee() {
+    const name = document.getElementById('delEmpName').value.trim();
+    const barcode = document.getElementById('delEmpBarcode').value.trim();
+    if (!name || !barcode) { alert('يرجى إدخال الاسم والباركود'); return; }
+    const idx = employeesData.findIndex(e => e.name === name && e.barcode === barcode);
+    if (idx === -1) { alert('لم يتم العثور على الموظف، تأكد من صحة الاسم والباركود'); return; }
+    if (confirm(`⚠️ هل أنت متأكد من فصل الموظف: ${name}؟ لا يمكن التراجع عن هذا الإجراء.`)) {
+        employeesData.splice(idx, 1); saveEmployees(); renderEmployees(); closeModal('deleteEmployeeModal');
+        document.getElementById('delEmpName').value = ''; document.getElementById('delEmpBarcode').value = '';
+    }
+}
+
+function openLoanModal() {
+    const select = document.getElementById('loanEmpSelect');
+    select.innerHTML = '<option value="">-- اختر الموظف --</option>' +
+        employeesData.map(e => `<option value="${e.id}">${e.name} (${e.barcode})</option>`).join('');
+    document.getElementById('loanDate').value = adminToday();
+    document.getElementById('loanAmount').value = '';
+    document.getElementById('loanReason').value = '';
+    openModal('addLoanModal');
+}
+
+function submitAddLoan() {
+    const empId = parseInt(document.getElementById('loanEmpSelect').value);
+    const amount = parseFloat(document.getElementById('loanAmount').value);
+    const reason = document.getElementById('loanReason').value.trim();
+    const date = document.getElementById('loanDate').value;
+    if (!empId || isNaN(amount) || amount <= 0) { alert('يرجى اختيار موظف وإدخال مبلغ صحيح'); return; }
+    const emp = employeesData.find(e => e.id === empId);
+    if (!emp) return;
+    emp.loans.push({ amount, date, reason: reason || 'سلفة' });
+    saveEmployees(); renderEmployees(); closeModal('addLoanModal');
+}
+
+function openEditEmployee(id) {
+    editingEmpId = id;
+    const emp = employeesData.find(e => e.id === id); if (!emp) return;
+    document.getElementById('editEmpName').value = emp.name;
+    document.getElementById('editEmpJob').value = emp.job;
+    document.getElementById('editEmpSalary').value = emp.salary;
+    document.getElementById('editEmpBarcode').value = emp.barcode;
+    document.getElementById('editEmpSection').value = emp.section;
+    document.getElementById('editEmpPhone').value = emp.phone || '';
+    document.getElementById('editEmpAbsences').value = emp.absences || 0;
+    document.getElementById('editEmpNotes').value = emp.notes || '';
+    openModal('editEmployeeModal');
+}
+
+function submitEditEmployee() {
+    const emp = employeesData.find(e => e.id === editingEmpId); if (!emp) return;
+    emp.name     = document.getElementById('editEmpName').value.trim();
+    emp.job      = document.getElementById('editEmpJob').value.trim();
+    emp.salary   = parseFloat(document.getElementById('editEmpSalary').value);
+    emp.barcode  = document.getElementById('editEmpBarcode').value.trim();
+    emp.section  = document.getElementById('editEmpSection').value;
+    emp.phone    = document.getElementById('editEmpPhone').value.trim();
+    emp.absences = parseInt(document.getElementById('editEmpAbsences').value) || 0;
+    emp.notes    = document.getElementById('editEmpNotes').value.trim();
+    saveEmployees(); renderEmployees(); closeModal('editEmployeeModal');
+}
+
+// ===== وظائف التجار =====
+function openPayMerchantModal() {
+    const select = document.getElementById('payMerchSelect');
+    select.innerHTML = '<option value="">-- اختر التاجر --</option>' +
+        merchantsData.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+    document.getElementById('payMerchDate').value = adminToday();
+    document.getElementById('payMerchAmount').value = '';
+    document.getElementById('payMerchNote').value = '';
+    openModal('payMerchantModal');
+}
+
+function submitPayMerchant() {
+    const merchantId = parseInt(document.getElementById('payMerchSelect').value);
+    const amount = parseFloat(document.getElementById('payMerchAmount').value);
+    const note = document.getElementById('payMerchNote').value.trim();
+    const date = document.getElementById('payMerchDate').value;
+    if (!merchantId || isNaN(amount) || amount <= 0) { alert('يرجى اختيار التاجر وإدخال مبلغ صحيح'); return; }
+    const merchant = merchantsData.find(m => m.id === merchantId); if (!merchant) return;
+    merchant.payments.push({ amount, date, note: note || 'دفعة' });
+    saveMerchants(); renderMerchants(); closeModal('payMerchantModal');
+}
+
+function openMerchantDetails(id) {
+    const merchant = merchantsData.find(m => m.id === id); if (!merchant) return;
+    const totalPaid = merchant.payments.reduce((s, p) => s + p.amount, 0);
+    const remaining = merchant.totalSupplied - totalPaid;
+    document.getElementById('merchantDetailName').textContent = merchant.name;
+    document.getElementById('merchantDetailTotal').textContent = `$${merchant.totalSupplied.toLocaleString()}`;
+    document.getElementById('merchantDetailPaid').textContent = `$${totalPaid.toLocaleString()}`;
+    const remEl = document.getElementById('merchantDetailRem');
+    remEl.textContent = `$${remaining.toLocaleString()}`;
+    remEl.style.color = remaining > 0 ? '#e53e3e' : '#38a169';
+    const tbody = document.getElementById('merchantDetailTbody');
+    if (!merchant.payments.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#a0aec0;padding:20px;">لا توجد دفعات مسجلة</td></tr>';
+    } else {
+        tbody.innerHTML = merchant.payments.map((p, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${p.date}</td>
+                <td style="color:#38a169;font-weight:bold;">$${p.amount.toLocaleString()}</td>
+                <td>${p.note || '-'}</td>
+            </tr>
+        `).join('');
+    }
+    openModal('merchantDetailsModal');
+}
+
+// ============================================================
+// === JavaScript: النظام الإداري الشامل
+// ============================================================
+
+let currentUsdRate = 15000;
+document.getElementById('currentDate').innerText = new Date().toLocaleDateString('ar-EG', { year:'numeric', month:'long', day:'numeric' });
+
+function handleAdminLogin() {
+    const user = document.getElementById('usernameInput').value.trim();
+    const pass = document.getElementById('adminPasswordInput').value;
+    if (user === "admin" && pass === "123") {
+        hideAllScreens();
+        document.getElementById('selection-view').style.display = 'block';
+    } else {
+        alert("⚠️ اسم المستخدم أو كلمة المرور غير صحيحة\n(للتجربة: admin / 123)");
+    }
+}
+
+document.getElementById('adminPasswordInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') handleAdminLogin();
+});
+
+function enterDashboard(title) {
+    hideAllScreens();
+    document.getElementById('admin-dashboard-view').style.display = 'block';
+    document.getElementById('pageTitle').innerText = title;
+    // [تعديل 10] تعيين التواريخ التلقائية لجميع الحقول
+    const today = adminToday();
+    ['prodAddDate','transferDate','newEmpDate','loanDate','payMerchDate'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = today;
+    });
+    updateCurrencyDisplays();
+    renderWarehouse(); renderSurplus(); renderEmployees(); renderMerchants();
+}
+
+function showSection(sectionId, btn) {
+    document.querySelectorAll('.content-section').forEach(sec => {
+        sec.style.display = 'none'; sec.classList.remove('active-section');
+    });
+    const target = document.getElementById(sectionId);
+    if (target) { target.style.display = 'block'; target.classList.add('active-section'); }
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    // تحديث البيانات عند الانتقال
+    const renders = {
+        'main-warehouse-section': renderWarehouse,
+        'surplus-warehouse-section': renderSurplus,
+        'employees-section': renderEmployees,
+        'merchants-section': renderMerchants
+    };
+    if (renders[sectionId]) renders[sectionId]();
+    // [تعديل 10] تعيين التاريخ في صفحة إضافة منتج
+    if (sectionId === 'add-product-section') {
+        document.getElementById('prodAddDate').value = adminToday();
+    }
+}
+
+function openModal(id) {
+    // [تعديل 10] تحديث التواريخ التلقائية عند فتح المودال
+    const today = adminToday();
+    ['transferDate','newEmpDate','loanDate','payMerchDate'].forEach(fieldId => {
+        const el = document.getElementById(fieldId); if (el) el.value = today;
+    });
+    document.getElementById(id).style.display = 'flex';
+}
+
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function updateUsdRate() {
+    const val = parseFloat(document.getElementById('newUsdRate').value);
+    if (val && val > 0) {
+        currentUsdRate = val;
+        document.getElementById('displayUsdRate').innerText = val.toLocaleString();
+        updateCurrencyDisplays();
+        closeModal('usdModal');
+        document.getElementById('newUsdRate').value = '';
+    }
+}
+
+function updateCurrencyDisplays() {
+    document.querySelectorAll('.dynamic-syp').forEach(el => {
+        const usdAmount = parseFloat(el.getAttribute('data-usd'));
+        if (!isNaN(usdAmount)) el.innerText = `(${(usdAmount * currentUsdRate).toLocaleString()} ل.س)`;
+    });
+}
+
+function adminLogout() {
+    if (confirm("هل أنت متأكد من تسجيل الخروج؟")) backToChoice();
+}
+
+// إغلاق النوافذ المنبثقة عند الضغط خارجها
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+        if (e.target === this) this.style.display = 'none';
+    });
+});
+
+</script>
+</body>
+</html>
